@@ -1,18 +1,24 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
-// ToyForm: form to create a new toy
-// props: onAddToy (function from App that saves the toy)
-function ToyForm({ onAddToy }) {
-  // STATE: what the user types in each input
+function ToyForm({ onAddToy, apiUrl }) {
   const [name, setName] = useState("");
   const [image, setImage] = useState("");
 
-  // runs when the form is submitted
   function handleSubmit(e) {
-    e.preventDefault(); // stop the page from refreshing
-    onAddToy({ name, image, likes: 0 }); // new toys start with 0 likes
-    setName(""); // clear the form
-    setImage("");
+    e.preventDefault();
+
+    // POST: create the toy on the server
+    fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, image, likes: 0 }),
+    })
+      .then((r) => r.json())
+      .then((newToy) => {
+        onAddToy(newToy);
+        setName("");
+        setImage("");
+      });
   }
 
   return (
