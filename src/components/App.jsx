@@ -19,6 +19,20 @@ function App() {
       });
   }, []);
 
+  // POST: when the form is submitted, save the toy, then add it to state
+  function handleAddToy(newToy) {
+    fetch("http://localhost:3001/toys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newToy),
+    })
+      .then((res) => res.json())
+      .then((savedToy) => {
+        console.log("Toy saved:", savedToy); // debug
+        setToys([...toys, savedToy]); // old toys + the new one
+      });
+  }
+
   function handleClick() {
     setShowForm((showForm) => !showForm);
   }
@@ -26,11 +40,10 @@ function App() {
   return (
     <>
       <Header />
-      {showForm ? <ToyForm /> : null}
+      {showForm ? <ToyForm onAddToy={handleAddToy} /> : null}
       <div className="buttonContainer">
         <button onClick={handleClick}>Add a Toy</button>
       </div>
-      {/* pass the toys down so ToyContainer can render them */}
       <ToyContainer toys={toys} />
     </>
   );
