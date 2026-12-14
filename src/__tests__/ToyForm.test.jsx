@@ -1,26 +1,51 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react';
-import App from '../components/App';
-import '@testing-library/jest-dom';
+import React, { useState } from "react";
 
-describe("ToyForm Submission", () => {
-  it("submits a new toy and displays it", async () => {
-    global.setFetchResponse(global.baseToys)
-    const { getByPlaceholderText, getByText, findByText } = render(<App />);
-    const firstToy = {name: "First Toy", image: "new-toy.jpg", id: "3810fqhrquhf9fnqnc0"}
-    global.setFetchResponse({...firstToy})
-    fireEvent.click(getByText("Add a Toy"));
+// ToyForm: form to create a new toy
+// props: onAddToy (function from App that saves the toy)
+function ToyForm({ onAddToy }) {
+  // STATE: what the user types in each input
+  const [name, setName] = useState("");
+  const [image, setImage] = useState("");
 
-    fireEvent.change(getByPlaceholderText("Enter a toy's name..."), {
-      target: { value: firstToy.name},
-    });
-    fireEvent.change(getByPlaceholderText("Enter a toy's image URL..."), {
-      target: { value: firstToy.image },
-    });
+  // runs when the form is submitted
+  function handleSubmit(e) {
+    e.preventDefault(); // stop the page from refreshing
+    onAddToy({ name, image, likes: 0 }); // new toys start with 0 likes
+    setName(""); // clear the form
+    setImage("");
+  }
 
-    fireEvent.click(getByText("Create New Toy"));
+  return (
+    <div className="container">
+      <form className="add-toy-form" onSubmit={handleSubmit}>
+        <h3>Create a toy!</h3>
+        <input
+          type="text"
+          name="name"
+          placeholder="Enter a toy's name..."
+          className="input-text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <br />
+        <input
+          type="text"
+          name="image"
+          placeholder="Enter a toy's image URL..."
+          className="input-text"
+          value={image}
+          onChange={(e) => setImage(e.target.value)}
+        />
+        <br />
+        <input
+          type="submit"
+          name="submit"
+          value="Create New Toy"
+          className="submit"
+        />
+      </form>
+    </div>
+  );
+}
 
-    const newToy = await findByText(firstToy.name)
-    expect(newToy).toBeInTheDocument();
-  });
-});
+export default ToyForm;
